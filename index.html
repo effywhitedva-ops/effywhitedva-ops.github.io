@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  PORTAFOLIO · Dr. Effy Viridis  (página de portada)
+  Sitio estático: este archivo + la carpeta assets/ (imágenes WebP locales).
+  Sin librerías, sin CDN, sin rastreadores: todo funciona sin conexión.
+
+  Misma familia visual que «Un agujero negro, rebanado de dos maneras»:
+  mismas variables de color, cielo estrellado, tarjetas de vidrio, títulos
+  en serif y separadores en forma de órbita.
+
+  Organización del archivo:
+    1. <head>   : metadatos y todo el CSS (cada bloque dice qué hace y por qué).
+    2. <body>   : portada, proyectos, publicaciones, perfiles y pie con créditos.
+    3. <script> : cielo estrellado, brillo que sigue al puntero en las tarjetas.
+
+  Identidad pública solamente: nombre profesional, ORCID y perfiles públicos.
+  Los títulos de las publicaciones se copiaron tal cual de Zenodo y arXiv.
+  ============================================================================
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Ancho real de pantalla en teléfonos, sin zoom forzado. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dr. Effy Viridis · Investigadora independiente</title>
+<meta name="description" content="Portafolio de la Dr. Effy Viridis, investigadora independiente de El Salvador: astronomía, astrofísica y herramientas interactivas que explican ciencia difícil con palabras sencillas.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03040b">
+<!-- Ícono de pestaña: una estrella dorada dibujada en SVG, incrustada para no pedir archivos extra. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2303040b'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23ffc15e'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='9' fill='none' stroke='%23b69cff' stroke-width='3' transform='rotate(-25 32 32)'/%3E%3C/svg%3E">
+
+<style>
+/* ---------------------------------------------------------------------------
+   PALETA (la misma de la página del agujero negro)
+   Vacío casi negro; oro y naranja del disco de acreción para resaltes; cian para
+   lo invariante o frío; violeta suave para bordes y horizontes; texto blanco
+   cálido. Contraste verificado: el texto principal y el secundario superan 11:1
+   sobre el fondo; oro, cian, violeta y rosa superan 10:1 (WCAG AA exige 4.5).
+--------------------------------------------------------------------------- */
+:root{
+  --vacio:#03040b;           /* negro del espacio profundo */
+  --fondo:#070817;           /* fondo base de página */
+  --panel:rgba(20,20,52,.58);/* paneles de vidrio */
+  --panel2:rgba(26,24,66,.55);
+  --borde:rgba(165,150,240,.30);
+  --texto:#f4efe8;           /* texto principal: blanco cálido */
+  --suave:#c9c5de;           /* texto secundario legible */
+  --ambar:#ffc15e;           /* oro del disco de acreción */
+  --naranja:#ff8a3d;
+  --turquesa:#5fe3e0;        /* cian */
+  --violeta:#b69cff;         /* violeta suave */
+  --violeta-t:#d8c9ff;       /* violeta claro para texto */
+  --rosa:#ff9ec4;            /* nebulosa rosada: avisos y notas */
+  --radio:20px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","Noto Serif",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+
+/* Reinicio mínimo y base de lectura cómoda en el celular. */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--vacio)}
+body{margin:0;color:var(--texto);font:18px/1.68 var(--sans);background:transparent;position:relative}
+img{max-width:100%;display:block}
+
+/* ---------------------------------------------------------------------------
+   CIELO: capa fija con nebulosas (gradientes baratos) y, encima, canvas de
+   estrellas que se dibujan una sola vez y solo se desplazan con transform.
+--------------------------------------------------------------------------- */
+.cielo{
+  position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 12% 8%,rgba(98,58,200,.30),transparent 62%),
+    radial-gradient(800px 600px at 92% 30%,rgba(28,92,214,.22),transparent 60%),
+    radial-gradient(900px 700px at 25% 92%,rgba(190,58,150,.14),transparent 62%),
+    radial-gradient(700px 500px at 82% 85%,rgba(255,138,61,.07),transparent 65%),
+    linear-gradient(180deg,#05061a 0%,#03040b 100%);
+}
+.cielo canvas{position:absolute;left:0;top:0;will-change:transform}
+/* Titileo lentísimo: solo cambia la opacidad, no repinta nada. */
+.cielo .tit1{animation:titilar 6s ease-in-out infinite alternate}
+.cielo .tit2{animation:titilar 9s ease-in-out -3s infinite alternate}
+@keyframes titilar{from{opacity:.62}to{opacity:1}}
+
+/* Menos movimiento: estrellas quietas, sin acercamiento lento de la portada, sin
+   órbitas girando ni transiciones. El script de abajo también apaga el paralaje. */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* Enlace para saltar al contenido (teclado y lectores de pantalla). */
+.saltar{position:absolute;left:-999px;top:0;background:var(--ambar);color:#000;padding:.6rem 1rem;z-index:30}
+.saltar:focus{left:8px;top:8px}
+
+/* Foco visible grueso y claro para quien navega con teclado. */
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:10px}
+a{color:#7ff0ee;text-underline-offset:3px}
+a:hover{color:#fff}
+
+/* Contenedor central de lectura. */
+.envoltura{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* ---------------------------------------------------------------------------
+   PORTADA (hero): fotografía real de los «Acantilados cósmicos» de la Nebulosa
+   de Carina (Webb) a todo ancho, con un velo oscuro para que el texto se lea.
+   En móvil se usa un recorte vertical distinto (art direction con <picture>).
+--------------------------------------------------------------------------- */
+.portada{position:relative;min-height:92vh;min-height:92svh;display:flex;align-items:flex-end;overflow:hidden;padding:0 0 92px;isolation:isolate}
+/* En pantallas anchas el pie de foto cabe en la esquina y se necesita menos margen inferior. */
+@media(min-width:760px){.portada{padding-bottom:64px}}
+.portada .foto{position:absolute;inset:0;z-index:-2}
+.portada .foto img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;
+  transform-origin:50% 60%;animation:acercar 40s ease-in-out infinite alternate}
+/* Acercamiento muy lento: da vida a la foto sin distraer; es solo transform (barato). */
+@keyframes acercar{from{transform:scale(1)}to{transform:scale(1.09)}}
+/* Velo: oscurece abajo para el texto y arriba un poco para el menú; la nebulosa
+   se ve limpia en el centro. */
+.portada::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    linear-gradient(180deg,rgba(3,4,11,.55) 0%,rgba(3,4,11,0) 22%,rgba(3,4,11,.1) 42%,rgba(3,4,11,.82) 78%,var(--vacio) 100%),
+    radial-gradient(120% 90% at 20% 100%,rgba(3,4,11,.7),transparent 60%)}
+/* Órbita decorativa que gira despacio detrás del título. */
+.orbita{position:absolute;right:-8%;top:10%;width:min(70vw,640px);aspect-ratio:1;z-index:-1;pointer-events:none;animation:girar 90s linear infinite;opacity:.85}
+@keyframes girar{to{transform:rotate(360deg)}}
+
+/* Menú superior: tres anclas en una píldora de vidrio. */
+.menu{position:absolute;top:16px;left:0;right:0;z-index:5}
+.menu ul{list-style:none;display:flex;gap:4px;justify-content:center;margin:0 auto;padding:6px;width:max-content;max-width:94%;
+  background:rgba(12,12,34,.55);border:1px solid var(--borde);border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.menu a{display:block;padding:.55rem .95rem;border-radius:999px;color:var(--texto);text-decoration:none;font-size:.92rem;min-height:44px;line-height:1.9}
+.menu a:hover{background:rgba(255,193,94,.16);color:#fff}
+
+.etiqueta{display:inline-block;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ambar);
+  border:1px solid rgba(255,193,94,.55);border-radius:999px;padding:.25rem .95rem;margin-bottom:18px;background:rgba(255,193,94,.08)}
+h1{font:400 clamp(2.9rem,11vw,6rem)/1 var(--serif);letter-spacing:-.015em;margin:.05em 0 .12em;
+  text-shadow:0 2px 28px rgba(0,0,0,.85),0 0 60px rgba(255,150,60,.2)}
+.rol{font:italic 400 clamp(1.15rem,3.6vw,1.6rem)/1.3 var(--serif);color:#ffe2b4;margin:0 0 1.1rem;text-shadow:0 1px 14px rgba(0,0,0,.9)}
+.presentacion{font-size:1.12rem;max-width:36rem;color:#f1ecf6;margin:0 0 1.6rem;text-shadow:0 1px 14px rgba(0,0,0,.95)}
+.botones{display:flex;flex-wrap:wrap;gap:12px}
+.boton{display:inline-flex;align-items:center;gap:.5rem;min-height:48px;padding:.6rem 1.3rem;border-radius:999px;text-decoration:none;font-weight:600;
+  border:1.5px solid rgba(255,193,94,.7);color:#1a1000;background:linear-gradient(135deg,#ffd98a,#ffb347 55%,#ff8a3d);
+  box-shadow:0 8px 30px rgba(255,150,60,.35);transition:transform .25s,box-shadow .25s}
+.boton:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(255,150,60,.55);color:#1a1000}
+.boton.sec{color:var(--texto);background:rgba(20,20,52,.55);border-color:var(--borde);box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.boton.sec:hover{border-color:#fff;color:#fff;box-shadow:0 0 22px rgba(255,255,255,.18)}
+/* Pie de foto de la portada: dice qué es la imagen, sin ambigüedad. */
+.pie-foto{position:absolute;right:16px;bottom:12px;z-index:2;max-width:min(92%,26rem);text-align:right;font-size:.78rem;line-height:1.35;color:#d9d3e8;text-shadow:0 1px 8px #000}
+
+/* ---------------------------------------------------------------------------
+   SECCIONES con separador en forma de órbita (línea que se desvanece + estrella)
+--------------------------------------------------------------------------- */
+section.bloque{padding:72px 0 28px;position:relative}
+section.bloque::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(182,156,255,.55) 20%,rgba(255,193,94,.7) 50%,rgba(182,156,255,.55) 80%,transparent)}
+section.bloque::after{content:"";position:absolute;top:-4.5px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0,#ffd9a0 35%,rgba(255,170,80,0) 72%);box-shadow:0 0 14px 3px rgba(255,170,80,.45)}
+h2{font:400 clamp(1.8rem,6vw,2.7rem)/1.12 var(--serif);margin:0 0 .3em}
+.subtitulo{color:var(--suave);max-width:38rem;margin:0 0 1.8rem}
+h3{font:600 1.2rem/1.3 var(--serif);margin:0 0 .4rem}
+
+/* ---------------------------------------------------------------------------
+   TARJETAS DE PROYECTO (vidrio + imagen)
+   Toda la tarjeta es clicable con un enlace estirado (::after del enlace). El
+   brillo que sigue al puntero usa --mx/--my que pone el script; al pasar el
+   cursor la imagen se acerca un poco y la tarjeta sube y se ilumina en oro.
+--------------------------------------------------------------------------- */
+.proyectos{display:grid;grid-template-columns:1fr;gap:22px}
+@media(min-width:760px){.proyectos{grid-template-columns:1fr 1fr}}
+.tarjeta{position:relative;overflow:hidden;border-radius:var(--radio);border:1px solid var(--borde);
+  background:linear-gradient(150deg,rgba(40,34,92,.62),rgba(14,16,42,.7));
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+  box-shadow:0 14px 44px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .35s,box-shadow .35s,border-color .35s;display:flex;flex-direction:column}
+/* Brillo que sigue al puntero (invisible hasta que se mueve). */
+.tarjeta::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(380px circle at var(--mx,50%) var(--my,30%),rgba(255,193,94,.18),transparent 60%)}
+.tarjeta:hover,.tarjeta:focus-within{transform:translateY(-6px);border-color:rgba(255,193,94,.7);
+  box-shadow:0 22px 60px rgba(0,0,0,.5),0 0 38px rgba(255,170,70,.22),inset 0 1px 0 rgba(255,255,255,.12)}
+.tarjeta:hover::before{opacity:1}
+.tarjeta:active{transform:translateY(-2px) scale(.995)}
+.tarjeta .imagen{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.tarjeta .imagen img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.tarjeta:hover .imagen img{transform:scale(1.07)}
+/* Etiqueta sobre la imagen: aclara si es foto real o concepto artístico. */
+.tarjeta .tipo{position:absolute;left:12px;bottom:12px;z-index:2;font-size:.76rem;line-height:1.25;padding:.3rem .7rem;border-radius:999px;
+  background:rgba(3,4,11,.78);border:1px solid var(--borde);color:var(--texto);max-width:calc(100% - 24px)}
+.tarjeta .cuerpo{padding:20px 22px 24px;display:flex;flex-direction:column;flex:1}
+.tarjeta p{margin:.2rem 0 1rem}
+.tarjeta .ir{margin-top:auto;font-weight:700;color:var(--ambar);text-decoration:none}
+/* Enlace estirado: hace clicable toda la tarjeta sin envolver bloques en <a>. */
+.tarjeta .ir::after{content:"";position:absolute;inset:0;z-index:3}
+.tarjeta .ir span{display:inline-block;transition:transform .3s}
+.tarjeta:hover .ir span{transform:translateX(6px)}
+
+/* ---------------------------------------------------------------------------
+   PUBLICACIONES Y DATOS: lista de paneles con insignia de tipo, título oficial,
+   fecha y DOI. Los títulos están en inglés porque así se publicaron.
+--------------------------------------------------------------------------- */
+.publicaciones{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.publicaciones li{position:relative;display:grid;grid-template-columns:1fr;gap:6px;padding:18px 20px;border-radius:16px;border:1px solid var(--borde);
+  background:linear-gradient(150deg,rgba(40,34,92,.5),rgba(14,16,42,.6));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  transition:transform .3s,border-color .3s,box-shadow .3s}
+.publicaciones li:hover,.publicaciones li:focus-within{transform:translateX(6px);border-color:rgba(95,227,224,.65);box-shadow:0 0 30px rgba(95,227,224,.16)}
+.publicaciones .insignia{justify-self:start;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;padding:.2rem .7rem;border-radius:999px;
+  border:1px solid rgba(255,193,94,.6);color:var(--ambar);background:rgba(255,193,94,.08)}
+.publicaciones .insignia.datos{border-color:rgba(95,227,224,.6);color:var(--turquesa);background:rgba(95,227,224,.08)}
+.publicaciones .titulo{font:400 1.12rem/1.4 var(--serif);margin:0}
+.publicaciones .meta{font-size:.9rem;color:var(--suave);margin:0}
+/* El DOI no se parte a mitad de número: es más fácil de leer y de copiar. */
+.doi{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------------------------------------------------------------------------
+   PERFILES: tres píldoras grandes con enlace a cada sitio.
+--------------------------------------------------------------------------- */
+.perfiles{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:700px){.perfiles{grid-template-columns:repeat(3,1fr)}}
+.perfil{display:flex;flex-direction:column;gap:2px;min-height:84px;justify-content:center;padding:16px 20px;border-radius:16px;text-decoration:none;color:var(--texto);
+  border:1px solid var(--borde);background:linear-gradient(150deg,rgba(40,34,92,.5),rgba(14,16,42,.6));transition:transform .3s,border-color .3s,box-shadow .3s}
+.perfil strong{font:600 1.15rem var(--serif);color:var(--ambar)}
+.perfil small{color:var(--suave);font-size:.88rem;word-break:break-all}
+.perfil:hover{transform:translateY(-5px);border-color:var(--violeta);box-shadow:0 0 30px rgba(182,156,255,.28);color:#fff}
+
+/* ---------------------------------------------------------------------------
+   PIE: declaración de IA y créditos de imágenes.
+--------------------------------------------------------------------------- */
+footer{position:relative;margin-top:72px;padding:48px 0 70px;color:var(--suave);font-size:.95rem}
+footer::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(182,156,255,.5) 30%,rgba(255,193,94,.5) 50%,rgba(182,156,255,.5) 70%,transparent)}
+footer h2{font-size:1.4rem;color:var(--texto)}
+footer ul{padding-left:1.1rem}
+footer li{margin:.55rem 0}
+.rejilla-pie{display:grid;gap:30px}
+@media(min-width:860px){.rejilla-pie{grid-template-columns:1fr 1.4fr}}
+.aviso{border-left:3px solid var(--rosa);background:linear-gradient(90deg,rgba(255,158,196,.12),rgba(255,158,196,.03));padding:.7rem 1rem;border-radius:0 12px 12px 0;color:#f8e8ef}
+</style>
+</head>
+
+<body>
+<!-- Cielo estrellado fijo (decorativo): las capas las crea el script del final. -->
+<div class="cielo" id="cielo" aria-hidden="true"></div>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<!-- ============================ PORTADA ============================ -->
+<header class="portada">
+  <!-- Foto real de fondo. <picture> sirve un recorte vertical en pantallas angostas y la panorámica en las anchas.
+       El alt describe la imagen; el crédito completo está en el pie de la página. -->
+  <div class="foto">
+    <picture>
+      <source media="(max-width:700px)" srcset="assets/hero-carina-900.webp" width="900" height="1002">
+      <img src="assets/hero-carina-1920.webp" width="1920" height="1112" fetchpriority="high"
+           alt="Fotografía del Telescopio Espacial James Webb: los «Acantilados cósmicos» de la Nebulosa de Carina, una pared de gas y polvo color cobre y naranja bajo un cielo azul lleno de estrellas.">
+    </picture>
+  </div>
+
+  <!-- Órbitas decorativas (SVG) que giran muy despacio. aria-hidden: no aportan información. -->
+  <svg class="orbita" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+    <ellipse cx="200" cy="200" rx="190" ry="70" fill="none" stroke="rgba(255,193,94,.5)" stroke-width="1" transform="rotate(-24 200 200)"/>
+    <ellipse cx="200" cy="200" rx="150" ry="150" fill="none" stroke="rgba(182,156,255,.35)" stroke-width="1" stroke-dasharray="2 7"/>
+    <circle cx="14" cy="146" r="5" fill="#ffc15e"/>
+    <circle cx="14" cy="146" r="12" fill="#ffc15e" opacity=".25"/>
+  </svg>
+
+  <!-- Menú de anclas dentro de la portada. -->
+  <nav class="menu" aria-label="Secciones">
+    <ul>
+      <li><a href="#proyectos">Proyectos</a></li>
+      <li><a href="#publicaciones">Publicaciones</a></li>
+      <li><a href="#perfiles">Perfiles</a></li>
+    </ul>
+  </nav>
+
+  <div class="envoltura" id="contenido" style="width:100%">
+    <span class="etiqueta">Portafolio</span>
+    <h1>Dr. Effy Viridis</h1>
+    <p class="rol">Investigadora independiente · El Salvador</p>
+    <p class="presentacion">Soy doctora en medicina y hago investigación independiente en astronomía y astrofísica, y construyo herramientas que explican la ciencia difícil con palabras sencillas.</p>
+    <div class="botones">
+      <a class="boton" href="#proyectos">Ver proyectos</a>
+      <a class="boton sec" href="#publicaciones">Publicaciones y datos</a>
+    </div>
+  </div>
+  <p class="pie-foto">Fotografía real: Nebulosa de Carina, Telescopio Espacial James Webb. NASA, ESA, CSA, STScI.</p>
+</header>
+
+<main>
+<div class="envoltura">
+
+  <!-- ============================ PROYECTOS ============================ -->
+  <section class="bloque" id="proyectos" aria-labelledby="h-proy">
+    <h2 id="h-proy">Proyectos interactivos</h2>
+    <p class="subtitulo">Dos páginas para explorar con el dedo o el cursor, hechas para que no haga falta ser especialista.</p>
+    <div class="proyectos">
+
+      <!-- Tarjeta 1: UHI Explorer. La imagen es un concepto artístico y así se rotula. -->
+      <article class="tarjeta">
+        <div class="imagen">
+          <img src="assets/trappist1-concepto-1000.webp" width="1000" height="563" loading="lazy"
+               alt="Ilustración artística del sistema TRAPPIST-1: una estrella enana roja a la izquierda con un planeta pasando por delante, otros mundos en fila y un planeta grande con nubes a la derecha.">
+          <span class="tipo">Concepto artístico, no es una foto</span>
+        </div>
+        <div class="cuerpo">
+          <h3>UHI Explorer</h3>
+          <p>Un explorador interactivo del índice de habitabilidad de exoplanetas (UHI). El mismo índice aparece en el preprint y en el software que figuran más abajo.</p>
+          <a class="ir" href="https://effywhitedva-ops.github.io/uhi-web/">Abrir UHI Explorer <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+
+      <!-- Tarjeta 2: agujero negro rebanado. Imagen real del EHT (reconstruida con radiotelescopios). -->
+      <article class="tarjeta">
+        <div class="imagen">
+          <img src="assets/m87-eht-1000.webp" width="1000" height="625" loading="lazy"
+               alt="Imagen del agujero negro supermasivo de la galaxia M87: un anillo irregular de luz naranja y amarilla alrededor de una sombra oscura central.">
+          <span class="tipo">Imagen real de M87* (radiotelescopios EHT)</span>
+        </div>
+        <div class="cuerpo">
+          <h3>Un agujero negro, rebanado de dos maneras</h3>
+          <p>Qué cambia y qué no cuando cambias la forma de rebanar el espacio-tiempo alrededor de un agujero negro. Con dos medidores en vivo y sin fórmulas.</p>
+          <a class="ir" href="https://effywhitedva-ops.github.io/agujero-negro-rebanado/">Abrir la explicación <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================ PUBLICACIONES ============================ -->
+  <section class="bloque" id="publicaciones" aria-labelledby="h-pub">
+    <h2 id="h-pub">Publicaciones y datos</h2>
+    <p class="subtitulo">Los títulos se muestran como se publicaron, en inglés. Cada enlace lleva al registro oficial.</p>
+    <ul class="publicaciones">
+      <!-- Título tomado de la página de arXiv 2611.31181 (citation_title). -->
+      <li>
+        <span class="insignia">Preprint · arXiv</span>
+        <p class="titulo">Probabilistic, facility-specific prioritisation of temperate exoplanets for atmospheric characterisation with JWST and the ELT</p>
+        <p class="meta">Noviembre de 2026 · <a href="https://arxiv.org/abs/2611.31181">arXiv:2611.31181</a></p>
+      </li>
+      <!-- Título tomado del registro de Zenodo 24730291. -->
+      <li>
+        <span class="insignia">Software · Zenodo</span>
+        <p class="titulo">UHI v6.2: facility-specific probabilistic priority lists of temperate exoplanets for JWST and ELT (code, data, Sobol N=512 sensitivity, and pre-registered VoI and PandExo analyses)</p>
+        <p class="meta">Diciembre de 2026 · versión 6.2 · <a class="doi" href="https://doi.org/10.5281/zenodo.24730291">doi:10.5281/zenodo.24730291</a></p>
+      </li>
+      <!-- Título tomado del registro de Zenodo 24686706. -->
+      <li>
+        <span class="insignia">Software · Zenodo</span>
+        <p class="titulo">The Silk Damping Wall for Varying-Gravity Solutions to the Hubble Tension (Hubble Curv-N v2.0): code, frozen results and summary data</p>
+        <p class="meta">Noviembre de 2026 · versión 2.0 · <a class="doi" href="https://doi.org/10.5281/zenodo.24686706">doi:10.5281/zenodo.24686706</a></p>
+      </li>
+      <!-- Título tomado del registro de Zenodo 24852793 (el preprint de la explicación del agujero negro). -->
+      <li>
+        <span class="insignia">Preprint · Zenodo</span>
+        <p class="titulo">Foliation Invariance of Late-Time Dirac Flux and Slice-Dependent Bloch Observables in Painlevé–Gullstrand Coordinates</p>
+        <p class="meta">Diciembre de 2026 · <a class="doi" href="https://doi.org/10.5281/zenodo.24852793">doi:10.5281/zenodo.24852793</a></p>
+      </li>
+      <!-- Título tomado del registro de Zenodo 24642034 (datos y código del mismo trabajo). -->
+      <li>
+        <span class="insignia datos">Datos y código · Zenodo</span>
+        <p class="titulo">Foliation Invariance of Late-Time Dirac Flux and Slice-Dependent Bloch Observables in Painlevé–Gullstrand Coordinates: code, frozen protocols and summary data</p>
+        <p class="meta">Noviembre de 2026 · <a class="doi" href="https://doi.org/10.5281/zenodo.24642034">doi:10.5281/zenodo.24642034</a></p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ============================ PERFILES ============================ -->
+  <section class="bloque" id="perfiles" aria-labelledby="h-perf">
+    <h2 id="h-perf">Perfiles</h2>
+    <p class="subtitulo">Para verificar quién es quién y seguir el trabajo.</p>
+    <div class="perfiles">
+      <a class="perfil" href="https://orcid.org/0009-0004-5620-5352"><strong>ORCID</strong><small>orcid.org/0009-0004-5620-5352</small></a>
+      <a class="perfil" href="https://www.semanticscholar.org/author/2588631463"><strong>Semantic Scholar</strong><small>semanticscholar.org/author/2588631463</small></a>
+      <a class="perfil" href="https://github.com/effywhitedva-ops"><strong>GitHub</strong><small>github.com/effywhitedva-ops</small></a>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- ============================ PIE ============================ -->
+<footer>
+  <div class="envoltura rejilla-pie">
+    <div>
+      <h2>Uso de herramientas de IA</h2>
+      <p class="aviso"><strong>Shoggothsito</strong> (agente de IA) diseñó y construyó esta página. Effy revisa el contenido y responde por él. Las herramientas de IA no son autoras de su trabajo.</p>
+    </div>
+    <div>
+      <h2>Créditos de imágenes</h2>
+      <ul>
+        <li><strong>Portada.</strong> Fotografía real «Acantilados cósmicos» (Nebulosa de Carina), Telescopio Espacial James Webb. Crédito: NASA, ESA, CSA, STScI. Licencia
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (ESA/Webb). Fuente: <a href="https://esawebb.org/images/weic2205a/">esawebb.org/images/weic2205a</a>. Recortada y comprimida.</li>
+        <li><strong>UHI Explorer.</strong> Concepto artístico del sistema TRAPPIST-1; no es una fotografía. Crédito: NASA/JPL-Caltech. Contenido de la NASA, en general sin copyright en EE. UU. Fuente: <a href="https://images.nasa.gov/details/PIA21751">images.nasa.gov/details/PIA21751</a>. Comprimida.</li>
+        <li><strong>Agujero negro rebanado.</strong> Imagen del agujero negro de M87*, reconstruida con datos de radiotelescopios. Crédito: EHT Collaboration. Licencia
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (ESO). Fuente: <a href="https://www.eso.org/public/images/eso1907a/">eso.org/public/images/eso1907a</a>. Recortada y comprimida.</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===========================================================================
+   JAVASCRIPT (decorativo; la página funciona entera sin él)
+     1. Cielo estrellado en canvas, tres capas con paralaje lento.
+     2. Brillo que sigue al puntero en las tarjetas.
+   Rendimiento en el teléfono: las estrellas se dibujan una vez y solo se
+   desplazan con transform; no hay bucles de animación en JavaScript.
+=========================================================================== */
+(function(){
+'use strict';
+var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Generador pseudoaleatorio con semilla: el cielo es siempre el mismo y no parpadea al recargar. */
+function azar(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---- 1. CAMPO DE ESTRELLAS ---------------------------------------------
+   Cada capa es un canvas del doble de la altura de la pantalla con el patrón
+   dibujado dos veces, para que el desplazamiento con módulo no muestre saltos. */
+var cielo = document.getElementById('cielo'), capas = [], anchoCielo = 0;
+var COLORES = ['255,255,255','255,255,255','200,220,255','170,200,255','255,236,200','255,206,150'];  /* tonos reales de estrellas */
+
+function construirCielo(){
+  if (!cielo) return;
+  var W = window.innerWidth, T = Math.max(window.innerHeight, 480);
+  anchoCielo = W;
+  cielo.querySelectorAll('canvas').forEach(function(c){ c.remove(); });
+  capas = [];
+  /* Tres capas: lejana (muchas, pequeñas, casi quietas), media y cercana (pocas, grandes, con halo). */
+  var defs = [
+    {dens:1/3000,  rmin:.35, rmax:.8,  alfa:.55, f:.015, dpr:1,   clase:''},
+    {dens:1/9000,  rmin:.6,  rmax:1.15,alfa:.8,  f:.04,  dpr:1.5, clase:'tit1'},
+    {dens:1/30000, rmin:1.0, rmax:1.9, alfa:1,   f:.08,  dpr:2,   clase:'tit2', brillo:true}
+  ];
+  defs.forEach(function(d, idx){
+    var rnd = azar(2000 + idx*77);
+    var c = document.createElement('canvas');
+    var dpr = Math.min(d.dpr, window.devicePixelRatio || 1);
+    c.width = Math.round(W*dpr); c.height = Math.round(2*T*dpr);
+    c.style.width = W + 'px'; c.style.height = (2*T) + 'px';
+    if (d.clase) c.className = d.clase;
+    var g = c.getContext('2d'); g.scale(dpr,dpr);
+    var n = Math.round(W*T*d.dens);
+    for (var i = 0; i < n; i++){
+      var x = rnd()*W, y = rnd()*T, r = d.rmin + Math.pow(rnd(),2.2)*(d.rmax-d.rmin);
+      var col = COLORES[Math.floor(rnd()*COLORES.length)], a = d.alfa*(0.45 + 0.55*rnd());
+      for (var k = 0; k < 2; k++){            /* se dibuja en y y en y+T: mosaico continuo */
+        var yy = y + k*T;
+        if (d.brillo && r > 1.5){             /* las pocas estrellas más brillantes llevan halo */
+          var h = g.createRadialGradient(x,yy,0,x,yy,r*5);
+          h.addColorStop(0,'rgba('+col+','+(a*0.5)+')'); h.addColorStop(1,'rgba('+col+',0)');
+          g.fillStyle = h; g.beginPath(); g.arc(x,yy,r*5,0,6.2832); g.fill();
+        }
+        g.fillStyle = 'rgba('+col+','+a+')';
+        g.beginPath(); g.arc(x,yy,r,0,6.2832); g.fill();
+      }
+    }
+    cielo.appendChild(c);
+    capas.push({cv:c, f:d.f, T:T});
+  });
+  mover();
+}
+
+/* Paralaje: cada capa se desplaza una fracción del scroll, con módulo T para que se repita sin saltos. */
+var pendiente = false;
+function mover(){
+  pendiente = false;
+  var sy = window.pageYOffset || 0;
+  capas.forEach(function(L){
+    var dy = reducir ? 0 : (sy*L.f) % L.T;
+    L.cv.style.transform = 'translate3d(0,' + (-dy) + 'px,0)';
+  });
+}
+window.addEventListener('scroll', function(){
+  if (reducir || pendiente) return;
+  pendiente = true; requestAnimationFrame(mover);
+}, {passive:true});
+/* Solo se reconstruye si cambia el ANCHO (la barra del navegador móvil cambia la altura al hacer scroll). */
+window.addEventListener('resize', function(){
+  if (Math.abs(window.innerWidth - anchoCielo) > 40) construirCielo();
+});
+construirCielo();
+
+/* ---- 2. BRILLO QUE SIGUE AL PUNTERO EN LAS TARJETAS --------------------
+   Guarda la posición del puntero en --mx/--my; el CSS pinta el resplandor. Solo
+   con ratón o lápiz: en pantallas táctiles no hace falta y se ahorra trabajo. */
+if (!reducir){
+  document.querySelectorAll('.tarjeta').forEach(function(t){
+    t.addEventListener('pointermove', function(e){
+      if (e.pointerType === 'touch') return;
+      var r = t.getBoundingClientRect();
+      t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+}
+})();
+</script>
+</body>
+</html>
