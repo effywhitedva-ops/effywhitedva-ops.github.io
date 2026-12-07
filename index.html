@@ -24,6 +24,49 @@
 <!-- Ancho real de pantalla en teléfonos, sin zoom forzado. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dr. Effy Viridis · Investigadora independiente</title>
+<script>
+/* Título de la pestaña y descripción (buscadores, vista previa de enlaces) en cada idioma.
+   Los scripts de idioma (el del <head> y el del final) los aplican según <html lang>. */
+window.__META_IDIOMA = {
+  es: {title: "Dr. Effy Viridis · Investigadora independiente",
+       description: "Portafolio de la Dr. Effy Viridis, investigadora independiente de El Salvador: astronomía, astrofísica y herramientas interactivas que explican ciencia difícil con palabras sencillas."},
+  en: {title: "Dr. Effy Viridis · Independent Researcher",
+       description: "Portfolio of Dr. Effy Viridis, an independent researcher from El Salvador: astronomy, astrophysics, and interactive tools that explain hard science in plain words."}
+};
+</script>
+<script>
+/* Idioma inicial, decidido antes de pintar la página. Prioridad:
+   1) ?lang=en / ?lang=es en la URL (permite enlazar directo a un idioma);
+   2) la elección guardada en localStorage (el botón ES/EN la guarda);
+   3) el idioma del navegador: español si navigator.language empieza por "es",
+      inglés en cualquier otro caso.
+   Solo se cambia <html lang>; el CSS oculta los textos del otro idioma. */
+(function(){
+  var CLAVE = 'effy-idioma', idioma = null, url = null;
+  try { url = new URLSearchParams(location.search).get('lang'); } catch(e){}
+  if (url === 'en' || url === 'es'){
+    idioma = url;
+    /* Un enlace con ?lang= cuenta como elección: se recuerda para la próxima visita. */
+    try { localStorage.setItem(CLAVE, idioma); } catch(e){}
+  }
+  if (!idioma){
+    try { var g = localStorage.getItem(CLAVE); if (g === 'en' || g === 'es') idioma = g; } catch(e){}
+  }
+  if (!idioma){
+    var nav = String(navigator.language || (navigator.languages && navigator.languages[0]) || 'es').toLowerCase();
+    idioma = nav.indexOf('es') === 0 ? 'es' : 'en';
+  }
+  document.documentElement.lang = idioma;
+  document.documentElement.setAttribute('data-idioma', idioma);
+  /* Título y descripción también desde el principio, si la página los define. */
+  var meta = window.__META_IDIOMA && window.__META_IDIOMA[idioma];
+  if (meta){
+    document.title = meta.title;
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', meta.description);
+  }
+})();
+</script>
 <meta name="description" content="Portafolio de la Dr. Effy Viridis, investigadora independiente de El Salvador: astronomía, astrofísica y herramientas interactivas que explican ciencia difícil con palabras sencillas.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#03040b">
@@ -233,13 +276,48 @@ footer li{margin:.55rem 0}
 .rejilla-pie{display:grid;gap:30px}
 @media(min-width:860px){.rejilla-pie{grid-template-columns:1fr 1.4fr}}
 .aviso{border-left:3px solid var(--rosa);background:linear-gradient(90deg,rgba(255,158,196,.12),rgba(255,158,196,.03));padding:.7rem 1rem;border-radius:0 12px 12px 0;color:#f8e8ef}
+/* ---------------------------------------------------------------------------
+   BILINGÜE ES/EN
+   Cada texto traducible está dos veces en el HTML: <span lang="es"> y
+   <span lang="en">. Según el idioma de <html> se oculta uno de los dos. Si el
+   JavaScript falla, <html lang="es"> sigue en español y la página se lee igual.
+--------------------------------------------------------------------------- */
+/* Solo los <span> de texto traducido (clase "t"); los botones ES/EN también llevan
+   lang, pero nunca deben ocultarse. */
+html[lang="es"] .t[lang="en"]{display:none!important}
+html[lang="en"] .t[lang="es"]{display:none!important}
+/* Botón ES/EN: la misma píldora de vidrio que el menú, con el oro del disco
+   marcando el idioma activo. */
+.idioma{position:absolute;top:16px;right:16px;z-index:6;display:inline-flex;gap:2px;padding:4px;
+  background:rgba(12,12,34,.62);border:1px solid var(--borde);border-radius:999px;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.idioma button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--suave);cursor:pointer;
+  font:600 .8rem/1 var(--sans);letter-spacing:.14em;min-width:44px;min-height:40px;padding:.35rem .65rem;border-radius:999px;
+  transition:background .2s,color .2s}
+.idioma button:hover{color:#fff;background:rgba(255,193,94,.14)}
+.idioma button[aria-pressed="true"]{color:#1a1000;background:linear-gradient(135deg,#ffd98a,#ffb347 60%,#ff8a3d);
+  box-shadow:0 0 16px rgba(255,170,70,.35)}
+
+/* Botón ES/EN dentro del menú: sin su propia píldora (la del menú ya lo envuelve),
+   separado de los enlaces por una línea fina violeta. */
+.menu .idioma-li{display:flex;align-items:center;margin-left:4px;padding-left:8px;border-left:1px solid var(--borde)}
+.menu .idioma{position:static;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.menu .idioma button{min-width:40px;min-height:40px}
+/* Teléfonos angostos: menos aire entre enlaces para que todo quepa en una fila. */
+@media (max-width:480px){
+  .menu ul{gap:0;padding:5px;max-width:98%}
+  .menu a{padding:.55rem .55rem;font-size:.86rem}
+  .menu .idioma-li{margin-left:2px;padding-left:5px}
+  .menu .idioma button{min-width:36px;padding:.3rem .45rem}
+}
+
 </style>
 </head>
 
 <body>
 <!-- Cielo estrellado fijo (decorativo): las capas las crea el script del final. -->
 <div class="cielo" id="cielo" aria-hidden="true"></div>
-<a class="saltar" href="#contenido">Saltar al contenido</a>
+<a class="saltar" href="#contenido"><span class="t" lang="es">Saltar al contenido</span><span class="t" lang="en">Skip to content</span></a>
 
 <!-- ============================ PORTADA ============================ -->
 <header class="portada">
@@ -249,7 +327,7 @@ footer li{margin:.55rem 0}
     <picture>
       <source media="(max-width:700px)" srcset="assets/hero-carina-900.webp" width="900" height="1002">
       <img src="assets/hero-carina-1920.webp" width="1920" height="1112" fetchpriority="high"
-           alt="Fotografía del Telescopio Espacial James Webb: los «Acantilados cósmicos» de la Nebulosa de Carina, una pared de gas y polvo color cobre y naranja bajo un cielo azul lleno de estrellas.">
+           alt="Fotografía del Telescopio Espacial James Webb: los «Acantilados cósmicos» de la Nebulosa de Carina, una pared de gas y polvo color cobre y naranja bajo un cielo azul lleno de estrellas." data-attr="alt" data-es="Fotografía del Telescopio Espacial James Webb: los «Acantilados cósmicos» de la Nebulosa de Carina, una pared de gas y polvo color cobre y naranja bajo un cielo azul lleno de estrellas." data-en="James Webb Space Telescope photograph: the “Cosmic Cliffs” of the Carina Nebula, a wall of copper and orange gas and dust under a blue sky full of stars.">
     </picture>
   </div>
 
@@ -262,25 +340,31 @@ footer li{margin:.55rem 0}
   </svg>
 
   <!-- Menú de anclas dentro de la portada. -->
-  <nav class="menu" aria-label="Secciones">
+  <nav class="menu" aria-label="Secciones" data-attr="aria-label" data-es="Secciones" data-en="Sections">
     <ul>
-      <li><a href="#proyectos">Proyectos</a></li>
-      <li><a href="#publicaciones">Publicaciones</a></li>
-      <li><a href="#perfiles">Perfiles</a></li>
+      <li><a href="#proyectos"><span class="t" lang="es">Proyectos</span><span class="t" lang="en">Projects</span></a></li>
+      <li><a href="#publicaciones"><span class="t" lang="es">Publicaciones</span><span class="t" lang="en">Publications</span></a></li>
+      <li><a href="#perfiles"><span class="t" lang="es">Perfiles</span><span class="t" lang="en">Profiles</span></a></li>
+      <li class="idioma-li"><!-- Selector de idioma ES/EN. Los dos botones llevan el nombre completo del idioma
+           para lectores de pantalla (aria-label), en ese idioma. -->
+      <div class="idioma" role="group" aria-label="Idioma / Language">
+        <button type="button" data-idioma="es" lang="es" aria-pressed="true" aria-label="Español">ES</button>
+        <button type="button" data-idioma="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+      </div></li>
     </ul>
   </nav>
 
   <div class="envoltura" id="contenido" style="width:100%">
-    <span class="etiqueta">Portafolio</span>
+    <span class="etiqueta"><span class="t" lang="es">Portafolio</span><span class="t" lang="en">Portfolio</span></span>
     <h1>Dr. Effy Viridis</h1>
-    <p class="rol">Investigadora independiente · El Salvador</p>
-    <p class="presentacion">Soy doctora en medicina y hago investigación independiente en astronomía y astrofísica, y construyo herramientas que explican la ciencia difícil con palabras sencillas.</p>
+    <p class="rol"><span class="t" lang="es">Investigadora independiente · El Salvador</span><span class="t" lang="en">Independent Researcher · El Salvador</span></p>
+    <p class="presentacion"><span class="t" lang="es">Soy doctora en medicina y hago investigación independiente en astronomía y astrofísica, y construyo herramientas que explican la ciencia difícil con palabras sencillas.</span><span class="t" lang="en">I’m a medical doctor, and I do independent research in astronomy and astrophysics, and I build tools that explain hard science in plain words.</span></p>
     <div class="botones">
-      <a class="boton" href="#proyectos">Ver proyectos</a>
-      <a class="boton sec" href="#publicaciones">Publicaciones y datos</a>
+      <a class="boton" href="#proyectos"><span class="t" lang="es">Ver proyectos</span><span class="t" lang="en">See projects</span></a>
+      <a class="boton sec" href="#publicaciones"><span class="t" lang="es">Publicaciones y datos</span><span class="t" lang="en">Publications and data</span></a>
     </div>
   </div>
-  <p class="pie-foto">Fotografía real: Nebulosa de Carina, Telescopio Espacial James Webb. NASA, ESA, CSA, STScI.</p>
+  <p class="pie-foto"><span class="t" lang="es">Fotografía real: Nebulosa de Carina, Telescopio Espacial James Webb. NASA, ESA, CSA, STScI.</span><span class="t" lang="en">Real photograph: Carina Nebula, James Webb Space Telescope. NASA, ESA, CSA, STScI.</span></p>
 </header>
 
 <main>
@@ -288,21 +372,21 @@ footer li{margin:.55rem 0}
 
   <!-- ============================ PROYECTOS ============================ -->
   <section class="bloque" id="proyectos" aria-labelledby="h-proy">
-    <h2 id="h-proy">Proyectos interactivos</h2>
-    <p class="subtitulo">Dos páginas para explorar con el dedo o el cursor, hechas para que no haga falta ser especialista.</p>
+    <h2 id="h-proy"><span class="t" lang="es">Proyectos interactivos</span><span class="t" lang="en">Interactive projects</span></h2>
+    <p class="subtitulo"><span class="t" lang="es">Dos páginas para explorar con el dedo o el cursor, hechas para que no haga falta ser especialista.</span><span class="t" lang="en">Two pages to explore with your finger or your cursor, made so you don’t need to be a specialist.</span></p>
     <div class="proyectos">
 
       <!-- Tarjeta 1: UHI Explorer. La imagen es un concepto artístico y así se rotula. -->
       <article class="tarjeta">
         <div class="imagen">
           <img src="assets/trappist1-concepto-1000.webp" width="1000" height="563" loading="lazy"
-               alt="Ilustración artística del sistema TRAPPIST-1: una estrella enana roja a la izquierda con un planeta pasando por delante, otros mundos en fila y un planeta grande con nubes a la derecha.">
-          <span class="tipo">Concepto artístico, no es una foto</span>
+               alt="Ilustración artística del sistema TRAPPIST-1: una estrella enana roja a la izquierda con un planeta pasando por delante, otros mundos en fila y un planeta grande con nubes a la derecha." data-attr="alt" data-es="Ilustración artística del sistema TRAPPIST-1: una estrella enana roja a la izquierda con un planeta pasando por delante, otros mundos en fila y un planeta grande con nubes a la derecha." data-en="Artist’s illustration of the TRAPPIST-1 system: a red dwarf star on the left with a planet passing in front of it, other worlds in a row, and a large planet with clouds on the right.">
+          <span class="tipo"><span class="t" lang="es">Concepto artístico, no es una foto</span><span class="t" lang="en">Artist’s concept, not a photo</span></span>
         </div>
         <div class="cuerpo">
           <h3>UHI Explorer</h3>
-          <p>Un explorador interactivo del índice de habitabilidad de exoplanetas (UHI). El mismo índice aparece en el preprint y en el software que figuran más abajo.</p>
-          <a class="ir" href="https://effywhitedva-ops.github.io/uhi-web/">Abrir UHI Explorer <span aria-hidden="true">→</span></a>
+          <p><span class="t" lang="es">Un explorador interactivo del índice de habitabilidad de exoplanetas (UHI). El mismo índice aparece en el preprint y en el software que figuran más abajo.</span><span class="t" lang="en">An interactive explorer for the exoplanet habitability index (UHI). The same index appears in the preprint and the software listed below.</span></p>
+          <a class="ir" href="https://effywhitedva-ops.github.io/uhi-web/"><span class="t" lang="es">Abrir UHI Explorer</span><span class="t" lang="en">Open UHI Explorer</span> <span aria-hidden="true">→</span></a>
         </div>
       </article>
 
@@ -310,13 +394,13 @@ footer li{margin:.55rem 0}
       <article class="tarjeta">
         <div class="imagen">
           <img src="assets/m87-eht-1000.webp" width="1000" height="625" loading="lazy"
-               alt="Imagen del agujero negro supermasivo de la galaxia M87: un anillo irregular de luz naranja y amarilla alrededor de una sombra oscura central.">
-          <span class="tipo">Imagen real de M87* (radiotelescopios EHT)</span>
+               alt="Imagen del agujero negro supermasivo de la galaxia M87: un anillo irregular de luz naranja y amarilla alrededor de una sombra oscura central." data-attr="alt" data-es="Imagen del agujero negro supermasivo de la galaxia M87: un anillo irregular de luz naranja y amarilla alrededor de una sombra oscura central." data-en="Image of the supermassive black hole in the galaxy M87: an uneven ring of orange and yellow light around a dark central shadow.">
+          <span class="tipo"><span class="t" lang="es">Imagen real de M87* (radiotelescopios EHT)</span><span class="t" lang="en">Real image of M87* (EHT radio telescopes)</span></span>
         </div>
         <div class="cuerpo">
-          <h3>Un agujero negro, rebanado de dos maneras</h3>
-          <p>Qué cambia y qué no cuando cambias la forma de rebanar el espacio-tiempo alrededor de un agujero negro. Con dos medidores en vivo y sin fórmulas.</p>
-          <a class="ir" href="https://effywhitedva-ops.github.io/agujero-negro-rebanado/">Abrir la explicación <span aria-hidden="true">→</span></a>
+          <h3><span class="t" lang="es">Un agujero negro, rebanado de dos maneras</span><span class="t" lang="en">A black hole, sliced two ways</span></h3>
+          <p><span class="t" lang="es">Qué cambia y qué no cuando cambias la forma de rebanar el espacio-tiempo alrededor de un agujero negro. Con dos medidores en vivo y sin fórmulas.</span><span class="t" lang="en">What changes and what stays the same when you change how space-time is sliced around a black hole. With two live gauges, and no formulas.</span></p>
+          <a class="ir" href="https://effywhitedva-ops.github.io/agujero-negro-rebanado/"><span class="t" lang="es">Abrir la explicación</span><span class="t" lang="en">Open the explainer</span> <span aria-hidden="true">→</span></a>
         </div>
       </article>
     </div>
@@ -324,46 +408,46 @@ footer li{margin:.55rem 0}
 
   <!-- ============================ PUBLICACIONES ============================ -->
   <section class="bloque" id="publicaciones" aria-labelledby="h-pub">
-    <h2 id="h-pub">Publicaciones y datos</h2>
-    <p class="subtitulo">Los títulos se muestran como se publicaron, en inglés. Cada enlace lleva al registro oficial.</p>
+    <h2 id="h-pub"><span class="t" lang="es">Publicaciones y datos</span><span class="t" lang="en">Publications and data</span></h2>
+    <p class="subtitulo"><span class="t" lang="es">Los títulos se muestran como se publicaron, en inglés. Cada enlace lleva al registro oficial.</span><span class="t" lang="en">Titles are shown as published, in English. Each link goes to the official record.</span></p>
     <ul class="publicaciones">
       <!-- Título tomado de la página de arXiv 2611.31181 (citation_title). -->
       <li>
         <span class="insignia">Preprint · arXiv</span>
         <p class="titulo">Probabilistic, facility-specific prioritisation of temperate exoplanets for atmospheric characterisation with JWST and the ELT</p>
-        <p class="meta">Noviembre de 2026 · <a href="https://arxiv.org/abs/2611.31181">arXiv:2611.31181</a></p>
+        <p class="meta"><span class="t" lang="es">Noviembre de 2026</span><span class="t" lang="en">November 2026</span> · <a href="https://arxiv.org/abs/2611.31181">arXiv:2611.31181</a></p>
       </li>
       <!-- Título tomado del registro de Zenodo 24730291. -->
       <li>
         <span class="insignia">Software · Zenodo</span>
         <p class="titulo">UHI v6.2: facility-specific probabilistic priority lists of temperate exoplanets for JWST and ELT (code, data, Sobol N=512 sensitivity, and pre-registered VoI and PandExo analyses)</p>
-        <p class="meta">Diciembre de 2026 · versión 6.2 · <a class="doi" href="https://doi.org/10.5281/zenodo.24730291">doi:10.5281/zenodo.24730291</a></p>
+        <p class="meta"><span class="t" lang="es">Diciembre de 2026</span><span class="t" lang="en">December 2026</span> · <span class="t" lang="es">versión 6.2</span><span class="t" lang="en">version 6.2</span> · <a class="doi" href="https://doi.org/10.5281/zenodo.24730291">doi:10.5281/zenodo.24730291</a></p>
       </li>
       <!-- Título tomado del registro de Zenodo 24686706. -->
       <li>
         <span class="insignia">Software · Zenodo</span>
         <p class="titulo">The Silk Damping Wall for Varying-Gravity Solutions to the Hubble Tension (Hubble Curv-N v2.0): code, frozen results and summary data</p>
-        <p class="meta">Noviembre de 2026 · versión 2.0 · <a class="doi" href="https://doi.org/10.5281/zenodo.24686706">doi:10.5281/zenodo.24686706</a></p>
+        <p class="meta"><span class="t" lang="es">Noviembre de 2026</span><span class="t" lang="en">November 2026</span> · <span class="t" lang="es">versión 2.0</span><span class="t" lang="en">version 2.0</span> · <a class="doi" href="https://doi.org/10.5281/zenodo.24686706">doi:10.5281/zenodo.24686706</a></p>
       </li>
       <!-- Título tomado del registro de Zenodo 24852793 (el preprint de la explicación del agujero negro). -->
       <li>
         <span class="insignia">Preprint · Zenodo</span>
         <p class="titulo">Foliation Invariance of Late-Time Dirac Flux and Slice-Dependent Bloch Observables in Painlevé–Gullstrand Coordinates</p>
-        <p class="meta">Diciembre de 2026 · <a class="doi" href="https://doi.org/10.5281/zenodo.24852793">doi:10.5281/zenodo.24852793</a></p>
+        <p class="meta"><span class="t" lang="es">Diciembre de 2026</span><span class="t" lang="en">December 2026</span> · <a class="doi" href="https://doi.org/10.5281/zenodo.24852793">doi:10.5281/zenodo.24852793</a></p>
       </li>
       <!-- Título tomado del registro de Zenodo 24642034 (datos y código del mismo trabajo). -->
       <li>
-        <span class="insignia datos">Datos y código · Zenodo</span>
+        <span class="insignia datos"><span class="t" lang="es">Datos y código · Zenodo</span><span class="t" lang="en">Data and code · Zenodo</span></span>
         <p class="titulo">Foliation Invariance of Late-Time Dirac Flux and Slice-Dependent Bloch Observables in Painlevé–Gullstrand Coordinates: code, frozen protocols and summary data</p>
-        <p class="meta">Noviembre de 2026 · <a class="doi" href="https://doi.org/10.5281/zenodo.24642034">doi:10.5281/zenodo.24642034</a></p>
+        <p class="meta"><span class="t" lang="es">Noviembre de 2026</span><span class="t" lang="en">November 2026</span> · <a class="doi" href="https://doi.org/10.5281/zenodo.24642034">doi:10.5281/zenodo.24642034</a></p>
       </li>
     </ul>
   </section>
 
   <!-- ============================ PERFILES ============================ -->
   <section class="bloque" id="perfiles" aria-labelledby="h-perf">
-    <h2 id="h-perf">Perfiles</h2>
-    <p class="subtitulo">Para verificar quién es quién y seguir el trabajo.</p>
+    <h2 id="h-perf"><span class="t" lang="es">Perfiles</span><span class="t" lang="en">Profiles</span></h2>
+    <p class="subtitulo"><span class="t" lang="es">Para verificar quién es quién y seguir el trabajo.</span><span class="t" lang="en">To check who is who and follow the work.</span></p>
     <div class="perfiles">
       <a class="perfil" href="https://orcid.org/0009-0004-5620-5352"><strong>ORCID</strong><small>orcid.org/0009-0004-5620-5352</small></a>
       <a class="perfil" href="https://www.semanticscholar.org/author/2588631463"><strong>Semantic Scholar</strong><small>semanticscholar.org/author/2588631463</small></a>
@@ -377,17 +461,17 @@ footer li{margin:.55rem 0}
 <footer>
   <div class="envoltura rejilla-pie">
     <div>
-      <h2>Uso de herramientas de IA</h2>
-      <p class="aviso"><strong>Shoggothsito</strong> (agente de IA) diseñó y construyó esta página. Effy revisa el contenido y responde por él. Las herramientas de IA no son autoras de su trabajo.</p>
+      <h2><span class="t" lang="es">Uso de herramientas de IA</span><span class="t" lang="en">Use of AI tools</span></h2>
+      <p class="aviso"><strong>Shoggothsito</strong> <span class="t" lang="es">(agente de IA) diseñó y construyó esta página. Effy revisa el contenido y responde por él. Las herramientas de IA no son autoras de su trabajo.</span><span class="t" lang="en">(an AI agent) designed and built this page. Effy reviews the content and is responsible for it. AI tools are not authors of her work.</span></p>
     </div>
     <div>
-      <h2>Créditos de imágenes</h2>
+      <h2><span class="t" lang="es">Créditos de imágenes</span><span class="t" lang="en">Image credits</span></h2>
       <ul>
-        <li><strong>Portada.</strong> Fotografía real «Acantilados cósmicos» (Nebulosa de Carina), Telescopio Espacial James Webb. Crédito: NASA, ESA, CSA, STScI. Licencia
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (ESA/Webb). Fuente: <a href="https://esawebb.org/images/weic2205a/">esawebb.org/images/weic2205a</a>. Recortada y comprimida.</li>
-        <li><strong>UHI Explorer.</strong> Concepto artístico del sistema TRAPPIST-1; no es una fotografía. Crédito: NASA/JPL-Caltech. Contenido de la NASA, en general sin copyright en EE. UU. Fuente: <a href="https://images.nasa.gov/details/PIA21751">images.nasa.gov/details/PIA21751</a>. Comprimida.</li>
-        <li><strong>Agujero negro rebanado.</strong> Imagen del agujero negro de M87*, reconstruida con datos de radiotelescopios. Crédito: EHT Collaboration. Licencia
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (ESO). Fuente: <a href="https://www.eso.org/public/images/eso1907a/">eso.org/public/images/eso1907a</a>. Recortada y comprimida.</li>
+        <li><span class="t" lang="es"><strong>Portada.</strong> Fotografía real «Acantilados cósmicos» (Nebulosa de Carina), Telescopio Espacial James Webb. Crédito: NASA, ESA, CSA, STScI. Licencia</span><span class="t" lang="en"><strong>Cover.</strong> Real photograph “Cosmic Cliffs” (Carina Nebula), James Webb Space Telescope. Credit: NASA, ESA, CSA, STScI. License</span>
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> <span class="t" lang="es">(ESA/Webb). Fuente: </span><span class="t" lang="en">(ESA/Webb). Source: </span><a href="https://esawebb.org/images/weic2205a/">esawebb.org/images/weic2205a</a><span class="t" lang="es">. Recortada y comprimida.</span><span class="t" lang="en">. Cropped and compressed.</span></li>
+        <li><span class="t" lang="es"><strong>UHI Explorer.</strong> Concepto artístico del sistema TRAPPIST-1; no es una fotografía. Crédito: NASA/JPL-Caltech. Contenido de la NASA, en general sin copyright en EE. UU. Fuente: </span><span class="t" lang="en"><strong>UHI Explorer.</strong> Artist’s concept of the TRAPPIST-1 system; not a photograph. Credit: NASA/JPL-Caltech. NASA content, generally not copyrighted in the U.S. Source: </span><a href="https://images.nasa.gov/details/PIA21751">images.nasa.gov/details/PIA21751</a><span class="t" lang="es">. Comprimida.</span><span class="t" lang="en">. Compressed.</span></li>
+        <li><span class="t" lang="es"><strong>Agujero negro rebanado.</strong> Imagen del agujero negro de M87*, reconstruida con datos de radiotelescopios. Crédito: EHT Collaboration. Licencia</span><span class="t" lang="en"><strong>Sliced black hole.</strong> Image of the black hole M87*, reconstructed from radio telescope data. Credit: EHT Collaboration. License</span>
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> <span class="t" lang="es">(ESO). Fuente: </span><span class="t" lang="en">(ESO). Source: </span><a href="https://www.eso.org/public/images/eso1907a/">eso.org/public/images/eso1907a</a><span class="t" lang="es">. Recortada y comprimida.</span><span class="t" lang="en">. Cropped and compressed.</span></li>
       </ul>
     </div>
   </div>
@@ -495,6 +579,87 @@ if (!reducir){
     });
   });
 }
+})();
+</script>
+
+<script>
+/* ===========================================================================
+   BILINGÜE ES/EN · lógica del botón y de los atributos
+   Los textos visibles ya están duplicados en el HTML y el CSS los alterna según
+   <html lang> (fijado en el <head>). Aquí se hace lo que el CSS no puede:
+     - cambiar atributos: alt, aria-label, <title> y meta description, que no
+       son contenido visible y por eso llevan data-es / data-en;
+     - marcar qué botón ES/EN está activo;
+     - recordar la elección en localStorage y reflejarla en la URL (?lang=),
+       para que el enlace que se copie abra en ese idioma;
+     - avisar a la página (evento "idioma:cambio") para que redibuje los textos
+       que se pintan en canvas o se escriben desde JavaScript.
+=========================================================================== */
+(function(){
+'use strict';
+var CLAVE = 'effy-idioma';
+var raiz = document.documentElement;
+
+/* Metadatos de la página en cada idioma. */
+var META = window.__META_IDIOMA || {};
+
+function idiomaActual(){ return raiz.lang === 'en' ? 'en' : 'es'; }
+
+/* Aplica un idioma a todo lo que no controla el CSS. */
+function aplicar(idioma, guardar){
+  raiz.lang = idioma;
+  raiz.setAttribute('data-idioma', idioma);
+
+  /* Atributos traducibles: <img alt>, aria-label, <title>/<desc> de SVG... */
+  var nodos = document.querySelectorAll('[data-es][data-en]');
+  for (var i = 0; i < nodos.length; i++){
+    var n = nodos[i], texto = n.getAttribute('data-' + idioma);
+    var attr = n.getAttribute('data-attr') || 'aria-label';
+    n.setAttribute(attr, texto);
+  }
+
+  /* Título de la pestaña y descripción para buscadores. */
+  if (META[idioma]){
+    document.title = META[idioma].title;
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', META[idioma].description);
+  }
+
+  /* Botón: el idioma activo queda "presionado" para lectores de pantalla. */
+  var botones = document.querySelectorAll('.idioma button[data-idioma]');
+  for (var j = 0; j < botones.length; j++){
+    botones[j].setAttribute('aria-pressed', botones[j].getAttribute('data-idioma') === idioma ? 'true' : 'false');
+  }
+
+  if (guardar){
+    try { localStorage.setItem(CLAVE, idioma); } catch(e){}
+    /* Refleja el idioma en la URL sin recargar ni añadir entradas al historial. */
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('lang', idioma);
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch(e){}
+  }
+
+  /* Las partes dibujadas por JavaScript (canvas, medidores, tabla) se enteran aquí. */
+  document.dispatchEvent(new CustomEvent('idioma:cambio', {detail:{idioma:idioma}}));
+}
+
+/* Clic en ES o EN. */
+document.querySelectorAll('.idioma button[data-idioma]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var idioma = b.getAttribute('data-idioma');
+    if (idioma !== idiomaActual()) aplicar(idioma, true);
+  });
+});
+
+/* Al cargar: sincroniza atributos y botón con el idioma que decidió el <head>. */
+aplicar(idiomaActual(), false);
+
+/* Otras pestañas de la misma página: si allí se cambia el idioma, aquí también. */
+window.addEventListener('storage', function(e){
+  if (e.key === CLAVE && (e.newValue === 'en' || e.newValue === 'es') && e.newValue !== idiomaActual()) aplicar(e.newValue, false);
+});
 })();
 </script>
 </body>
