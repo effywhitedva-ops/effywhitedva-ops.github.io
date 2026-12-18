@@ -1,4 +1,4 @@
-# Dr. Effy Viridis
+# Effy Viridis
 
 Portafolio de investigación independiente en astronomía y astrofísica, El Salvador.
 
