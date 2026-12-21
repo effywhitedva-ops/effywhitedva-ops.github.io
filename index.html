@@ -253,6 +253,13 @@ h3{font:600 1.2rem/1.3 var(--serif);margin:0 0 .4rem}
 /* El DOI no se parte a mitad de número: es más fácil de leer y de copiar. */
 .doi{font-variant-numeric:tabular-nums;white-space:nowrap}
 
+/* Encabezados de línea de investigación dentro de Publicaciones: reutilizan el estilo
+   de la etiqueta «Portafolio» (ámbar, versalitas espaciadas) para no introducir un estilo nuevo.
+   El primer grupo no lleva margen extra; los siguientes se separan de la lista anterior. */
+.linea{display:inline-block;font:400 .82rem/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ambar);
+  border:1px solid rgba(255,193,94,.55);border-radius:999px;padding:.25rem .95rem;margin:0 0 14px;background:rgba(255,193,94,.08)}
+.publicaciones + .linea{margin-top:34px}
+
 /* ---------------------------------------------------------------------------
    PERFILES: tres píldoras grandes con enlace a cada sitio.
 --------------------------------------------------------------------------- */
@@ -410,19 +417,19 @@ html[lang="en"] .t[lang="es"]{display:none!important}
   <section class="bloque" id="publicaciones" aria-labelledby="h-pub">
     <h2 id="h-pub"><span class="t" lang="es">Publicaciones y datos</span><span class="t" lang="en">Publications and data</span></h2>
     <p class="subtitulo"><span class="t" lang="es">Los títulos se muestran como se publicaron, en inglés. Cada enlace lleva al registro oficial.</span><span class="t" lang="en">Titles are shown as published, in English. Each link goes to the official record.</span></p>
-    <ul class="publicaciones">
+    <!-- Línea de investigación: encabezado bilingüe con el mismo estilo de la etiqueta de la portada. -->
+    <!-- astro_hunt es un pipeline de triaje de candidatos TESS, no el índice de habitabilidad: va en su propio grupo. -->
+    <h3 class="linea" id="linea-astro"><span class="t" lang="es">Búsqueda de exoplanetas</span><span class="t" lang="en">Exoplanet searches</span></h3>
+    <ul class="publicaciones" aria-labelledby="linea-astro">
       <!-- Título tomado del registro de Zenodo 25393015 (artículo y software de astro_hunt). -->
       <li>
         <span class="insignia"><span class="t" lang="es">Documento de trabajo y software · Zenodo</span><span class="t" lang="en">Working paper and software · Zenodo</span></span>
         <p class="titulo">astro_hunt v1.0: A Reproducible, Preregistered Blind-Validated Triage Pipeline for TESS Exoplanet Candidates</p>
         <p class="meta"><span class="t" lang="es">Diciembre de 2026</span><span class="t" lang="en">December 2026</span> · <span class="t" lang="es">versión 1.0.1</span><span class="t" lang="en">version 1.0.1</span> · <a class="doi" href="https://doi.org/10.5281/zenodo.25393015">doi:10.5281/zenodo.25393015</a> · <a href="https://github.com/effywhitedva-ops/astro-hunt"><span class="t" lang="es">código en GitHub</span><span class="t" lang="en">code on GitHub</span></a></p>
       </li>
-      <!-- Título tomado del registro de Zenodo 25363031. -->
-      <li>
-        <span class="insignia"><span class="t" lang="es">Documento de trabajo · Zenodo</span><span class="t" lang="en">Working paper · Zenodo</span></span>
-        <p class="titulo">Three Conjectures on the Hubble Tension: The Silk Wall, the Curv-N Lapse, and a Varying Electron Mass</p>
-        <p class="meta"><span class="t" lang="es">Diciembre de 2026</span><span class="t" lang="en">December 2026</span> · <a class="doi" href="https://doi.org/10.5281/zenodo.25363031">doi:10.5281/zenodo.25363031</a></p>
-      </li>
+    </ul>
+    <h3 class="linea" id="linea-exo"><span class="t" lang="es">Exoplanetas</span><span class="t" lang="en">Exoplanets</span></h3>
+    <ul class="publicaciones" aria-labelledby="linea-exo">
       <!-- Título tomado de la página de arXiv 2611.31181 (citation_title). -->
       <li>
         <span class="insignia">Preprint · arXiv</span>
@@ -435,12 +442,28 @@ html[lang="en"] .t[lang="es"]{display:none!important}
         <p class="titulo">UHI v6.2: facility-specific probabilistic priority lists of temperate exoplanets for JWST and ELT (code, data, Sobol N=512 sensitivity, and pre-registered VoI and PandExo analyses)</p>
         <p class="meta"><span class="t" lang="es">Diciembre de 2026</span><span class="t" lang="en">December 2026</span> · <span class="t" lang="es">versión 6.2</span><span class="t" lang="en">version 6.2</span> · <a class="doi" href="https://doi.org/10.5281/zenodo.24730291">doi:10.5281/zenodo.24730291</a></p>
       </li>
+    </ul>
+    <!-- Línea de investigación: encabezado bilingüe con el mismo estilo de la etiqueta de la portada. -->
+    <h3 class="linea" id="linea-hubble"><span class="t" lang="es">Tensión de Hubble</span><span class="t" lang="en">Hubble tension</span></h3>
+    <ul class="publicaciones" aria-labelledby="linea-hubble">
+      <!-- Título tomado del registro de Zenodo 25363031. -->
+      <li>
+        <span class="insignia"><span class="t" lang="es">Documento de trabajo · Zenodo</span><span class="t" lang="en">Working paper · Zenodo</span></span>
+        <p class="titulo">Three Conjectures on the Hubble Tension: The Silk Wall, the Curv-N Lapse, and a Varying Electron Mass</p>
+        <p class="meta"><span class="t" lang="es">Diciembre de 2026</span><span class="t" lang="en">December 2026</span> · <a class="doi" href="https://doi.org/10.5281/zenodo.25363031">doi:10.5281/zenodo.25363031</a></p>
+      </li>
       <!-- Título tomado del registro de Zenodo 24686706. -->
       <li>
         <span class="insignia">Software · Zenodo</span>
         <p class="titulo">The Silk Damping Wall for Varying-Gravity Solutions to the Hubble Tension (Hubble Curv-N v2.0): code, frozen results and summary data</p>
+        <!-- Aclara que este depósito acompaña al paper Hubble Curv-N v2.0, que no está listado aquí, y no a las Tres conjeturas. -->
+        <p class="meta"><span class="t" lang="es">Código, resultados congelados y datos del trabajo Hubble Curv-N v2.0.</span><span class="t" lang="en">Code, frozen results and data for the Hubble Curv-N v2.0 work.</span></p>
         <p class="meta"><span class="t" lang="es">Noviembre de 2026</span><span class="t" lang="en">November 2026</span> · <span class="t" lang="es">versión 2.0</span><span class="t" lang="en">version 2.0</span> · <a class="doi" href="https://doi.org/10.5281/zenodo.24686706">doi:10.5281/zenodo.24686706</a></p>
       </li>
+    </ul>
+    <!-- Línea de investigación: encabezado bilingüe con el mismo estilo de la etiqueta de la portada. -->
+    <h3 class="linea" id="linea-dirac"><span class="t" lang="es">Agujeros negros y relatividad</span><span class="t" lang="en">Black holes and relativity</span></h3>
+    <ul class="publicaciones" aria-labelledby="linea-dirac">
       <!-- Título tomado del registro de Zenodo 24852793 (el preprint de la explicación del agujero negro). -->
       <li>
         <span class="insignia">Preprint · Zenodo</span>
